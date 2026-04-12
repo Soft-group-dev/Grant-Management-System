@@ -37,24 +37,21 @@ class GrantFormController extends Controller
     {
 
         $data = $request->validate([
-            'fio' => 'required|string|max:100',
+            'fio' => 'required|string',
             'gpa' => 'required|numeric',
-            'phone' => 'required|string|max:20',
-            'email' => 'required|email|max:150',
-            'faculty' => 'required|string|max:50',
+            'phone' => 'required|string',
+            'email' => 'required|email',
+            'faculty' => 'required|string',
             'direction' => 'required|string|max:250',
-            'course' => 'required|string|max:50',
+            'course' => 'required|string',
             'absences' => 'required|numeric',
             'lang' => 'required',
-            'group' => 'required|string|max:50',
-            'reg_status' => 'nullable|string|max:50',
-            'admin_status' => 'nullable|string|max:50',
-            'grant_score' => 'nullable|string|max:50',
+            'group' => 'required|string',
+            'reg_status' => 'nullable|string',
+            'admin_status' => 'nullable|string',
+            'grant_score' => 'nullable|string',
             'language_certificate' => 'nullable|file|mimes:pdf|max:5120',
             'activity_file' => 'nullable|file|mimes:zip|max:10240',
-            'reg_status' => 'nullable|string|max:50',
-            'admin_status' => 'nullable|string|max:50',
-            'grant_score' => 'nullable|string|max:50',
         ]);
 
         if ($request->hasFile('language_certificate')) {
@@ -97,16 +94,17 @@ class GrantFormController extends Controller
         $this->authorize('update', $application);
 
         $data = $request->validate([
-            'fio' => 'required|string|max:100',
+            'fio' => 'required|string',
             'gpa' => 'required|numeric',
-            'phone' => 'required|string|max:20',
-            'email' => 'required|email|max:150',
-            'faculty' => 'required|string|max:50',
-            'direction' => 'required|string|max:250',
-            'course' => 'required|string|max:50',
+            'phone' => 'required|string',
+            'email' => 'required|email',
+            'faculty' => 'required|string',
+            'direction' => 'required|string',
+            'course' => 'required|string',
             'absences' => 'required|numeric',
             'lang' => 'required',
-            'group' => 'required|string|max:50',
+            'group' => 'required|string',
+            'reg_status' => 'nullable|string',
         ]);
 
         $application->update($data);
