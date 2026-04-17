@@ -322,8 +322,8 @@ const formatAllocatedAmount = (value: string | number): string => {
     <div class="space-y-6">
       <div class="rounded-2xl border border-gray-200 bg-white p-4">
         <div class="flex flex-wrap gap-2">
-          <button class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white" @click="openCreate('information')">+ Ma'lumot.</button>
-          <button class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white" @click="openCreate('faculty')">+ Fakultet.</button>
+          <button class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white" @click="openCreate('information')">+ Ma'lumot</button>
+          <button class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white" @click="openCreate('faculty')">+ Fakultet</button>
           <button class="rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white" @click="openCreate('direction')">+ Yo'nalish</button>
           <button class="rounded-lg bg-sky-600 px-4 py-2 text-sm font-semibold text-white" @click="openCreate('group')">+ Guruh</button>
         </div>
