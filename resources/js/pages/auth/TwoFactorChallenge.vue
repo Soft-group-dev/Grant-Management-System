@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup>
 import { Form, Head, setLayoutProps } from '@inertiajs/vue3';
 import { computed, ref, watchEffect } from 'vue';
 import InputError from '@/components/InputError.vue';
@@ -10,23 +10,22 @@ import {
     InputOTPSlot,
 } from '@/components/ui/input-otp';
 import { store } from '@/routes/two-factor/login';
-import type { TwoFactorConfigContent } from '@/types';
 
-const authConfigContent = computed<TwoFactorConfigContent>(() => {
+const authConfigContent = computed(() => {
     if (showRecoveryInput.value) {
         return {
-            title: 'Recovery code',
+            title: 'Tiklash kodi',
             description:
-                'Please confirm access to your account by entering one of your emergency recovery codes.',
-            buttonText: 'login using an authentication code',
+                'Hisobingizga kirishni tasdiqlash uchun favqulodda tiklash kodlaridan birini kiriting.',
+            buttonText: 'autentifikatsiya kodi orqali kirish',
         };
     }
 
     return {
-        title: 'Authentication code',
+        title: 'Autentifikatsiya kodi',
         description:
-            'Enter the authentication code provided by your authenticator application.',
-        buttonText: 'login using a recovery code',
+            'Autentifikator ilovangiz bergan kodni kiriting.',
+        buttonText: 'tiklash kodi orqali kirish',
     };
 });
 
@@ -37,28 +36,28 @@ watchEffect(() => {
     });
 });
 
-const showRecoveryInput = ref<boolean>(false);
+const showRecoveryInput = ref(false);
 
-const toggleRecoveryMode = (clearErrors: () => void): void => {
+const toggleRecoveryMode = (clearErrors) => {
     showRecoveryInput.value = !showRecoveryInput.value;
     clearErrors();
     code.value = '';
 };
 
-const code = ref<string>('');
+const code = ref('');
 </script>
 
 <template>
-    <Head title="Two-factor authentication" />
+    <Head title="Ikki faktorli tasdiqlash" />
 
     <div class="space-y-6">
         <template v-if="!showRecoveryInput">
             <Form
+                v-slot="{ errors, processing, clearErrors }"
                 v-bind="store.form()"
                 class="space-y-4"
                 reset-on-error
                 @error="code = ''"
-                #default="{ errors, processing, clearErrors }"
             >
                 <input type="hidden" name="code" :value="code" />
                 <div
@@ -84,10 +83,10 @@ const code = ref<string>('');
                     <InputError :message="errors.code" />
                 </div>
                 <Button type="submit" class="w-full" :disabled="processing"
-                    >Continue</Button
+                    >Davom etish</Button
                 >
                 <div class="text-center text-sm text-muted-foreground">
-                    <span>or you can </span>
+                    <span>yoki </span>
                     <button
                         type="button"
                         class="text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"
@@ -101,25 +100,25 @@ const code = ref<string>('');
 
         <template v-else>
             <Form
+                v-slot="{ errors, processing, clearErrors }"
                 v-bind="store.form()"
                 class="space-y-4"
                 reset-on-error
-                #default="{ errors, processing, clearErrors }"
             >
                 <Input
                     name="recovery_code"
                     type="text"
-                    placeholder="Enter recovery code"
+                    placeholder="Tiklash kodini kiriting"
                     :autofocus="showRecoveryInput"
                     required
                 />
                 <InputError :message="errors.recovery_code" />
                 <Button type="submit" class="w-full" :disabled="processing"
-                    >Continue</Button
+                    >Davom etish</Button
                 >
 
                 <div class="text-center text-sm text-muted-foreground">
-                    <span>or you can </span>
+                    <span>yoki </span>
                     <button
                         type="button"
                         class="text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"

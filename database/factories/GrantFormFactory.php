@@ -15,10 +15,10 @@ class GrantFormFactory extends Factory
      *
      * @return array<string, mixed>
      */
-      public function definition(): array
+    public function definition(): array
     {
         return [
-            'user_id' => 1,    
+            'user_id' => 1,
             'fio' => fake()->name(),
             'gpa' => fake()->randomFloat(2, 2, 4),
             'phone' => fake()->phoneNumber(),
@@ -29,19 +29,19 @@ class GrantFormFactory extends Factory
             'absences' => fake()->numberBetween(0, 20),
             'lang' => fake()->randomElement(['uz', 'ru', 'en']),
             'group' => fake()->bothify('G-##'),
-              // Assuming you have a user with ID 1 in your database
+            // Assuming you have a user with ID 1 in your database
             'reg_status' => fake()->randomElement(['pending']),
             'admin_status' => fake()->randomElement(['pending']),
 
-            'grant_score' => fake()->randomFloat(1, 50, 100),
+            'grant_score' => 0,
 
             // filelar uchun fake path
             'language_certificate' => null,
             'activity_file' => null,
 
-                'grant_type' => fake()->randomElement(['0%']),
-                'min_score' => fake()->numberBetween(50, 70),
-                'max_score' => fake()->numberBetween(71, 100),
+            'grant_type' => fake()->randomElement(['0%']),
+            'min_score' => fake()->numberBetween(50, 70),
+            'max_score' => fake()->numberBetween(71, 100),
         ];
     }
 }

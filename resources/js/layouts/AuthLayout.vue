@@ -1,10 +1,10 @@
-<script setup lang="ts">
+<script setup>
 import AuthLayout from '@/layouts/auth/AuthSimpleLayout.vue';
 
-const { title = '', description = '' } = defineProps<{
-    title?: string;
-    description?: string;
-}>();
+const { title = '', description = '' } = defineProps({
+    title: String,
+    description: String,
+});
 </script>
 
 <template>

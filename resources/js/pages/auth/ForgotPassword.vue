@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup>
 import { Form, Head } from '@inertiajs/vue3';
 import InputError from '@/components/InputError.vue';
 import TextLink from '@/components/TextLink.vue';
@@ -16,9 +16,9 @@ defineOptions({
     },
 });
 
-defineProps<{
-    status?: string;
-}>();
+defineProps({
+    status: String,
+});
 </script>
 
 <template>
@@ -32,7 +32,7 @@ defineProps<{
     </div>
 
     <div class="space-y-6">
-        <Form v-bind="email.form()" v-slot="{ errors, processing }">
+        <Form v-slot="{ errors, processing }" v-bind="email.form()">
             <div class="grid gap-2">
                 <Label for="email">Email address</Label>
                 <Input

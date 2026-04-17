@@ -12,8 +12,9 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-       $this->call([
-        GrantFormSeeder::class,
-    ]);
+        $this->call([
+            SuperAdminSeeder::class,
+            // GrantFormSeeder::class,
+        ]);
     }
 }

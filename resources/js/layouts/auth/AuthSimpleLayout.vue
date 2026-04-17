@@ -1,12 +1,12 @@
-<script setup lang="ts">
+<script setup>
 import { Link } from '@inertiajs/vue3';
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
 import { home } from '@/routes';
 
-defineProps<{
-    title?: string;
-    description?: string;
-}>();
+defineProps({
+    title: String,
+    description: String,
+});
 </script>
 
 <template>
@@ -24,7 +24,7 @@ defineProps<{
                             class="mb-1 flex h-9 w-9 items-center justify-center rounded-md"
                         >
                             <AppLogoIcon
-                                class="size-9 fill-current text-[var(--foreground)] dark:text-white"
+                                class="size-9 fill-current text-foreground dark:text-white"
                             />
                         </div>
                         <span class="sr-only">{{ title }}</span>

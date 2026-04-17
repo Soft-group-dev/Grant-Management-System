@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed } from 'vue'
-import { Head, Link, useForm } from '@inertiajs/vue3'
+import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3'
+import { showError } from '@/lib/swal'
 
 defineOptions({ layout: false })
 
@@ -27,21 +28,31 @@ const form = useForm({
 
 const errors = ref({ fio: '', phone: '', email: '' })
 
-const faculties = [
-    'Kompyuter injiniringi', 'Axborot tizimlari', 'Matematika',
-    'Iqtisodiyot', 'Huquq', 'Tibbiyot', 'Pedagogika'
-]
+const props = defineProps({
+    faculties: {
+        type: Array,
+        default: () => [],
+    },
+})
 
-const directions = [
-    'Dasturiy injiniring', 'Kibxavfsizlik', "Sun'iy intellekt",
-    "Ma'lumotlar tahlili", 'Tarmoq texnologiyalari', 'Boshqa'
-]
+const page = usePage()
+const faculties = computed(() => page.props.faculties ?? props.faculties ?? [])
+
+const availableDirections = computed(() => {
+    const selectedFaculty = faculties.value.find((faculty) => faculty.name === form.faculty)
+    return selectedFaculty?.directions ?? []
+})
+
+const availableGroups = computed(() => {
+    const selectedDirection = availableDirections.value.find((direction) => direction.name === form.direction)
+    return selectedDirection?.groups ?? []
+})
 
 const langLevels = [
-    { value: 'C1', label: 'C1/C2', desc: 'IELTS 7+',     score: 30 },
-    { value: 'B2', label: 'B2',    desc: 'IELTS 5.5–6.5', score: 20 },
-    { value: 'B1', label: 'B1',    desc: 'IELTS 4–5',     score: 10 },
-    { value: 'none', label: "Yo'q", desc: 'Sertifikatsiz', score: 0  },
+    { value: 'C1', label: 'C1/C2', desc: 'IELTS 7+', score: 30 },
+    { value: 'B2', label: 'B2', desc: 'IELTS 5.5–6.5', score: 20 },
+    { value: 'B1', label: 'B1', desc: 'IELTS 4–5', score: 10 },
+    { value: 'none', label: "Yo'q", desc: 'Sertifikatsiz', score: 0 },
 ]
 
 const gpaScore = computed(() => {
@@ -70,9 +81,9 @@ const total = computed(() => gpaScore.value + attendance.value + langScore.value
 function validateStep() {
     errors.value = { fio: '', phone: '', email: '' }
     if (current.value === 0) {
-        if (!form.fio.trim())   { errors.value.fio   = 'FIO majburiy';    return false }
+        if (!form.fio.trim()) { errors.value.fio = 'FIO majburiy'; return false }
         if (!form.phone.trim()) { errors.value.phone = 'Telefon majburiy'; return false }
-        if (!form.email.trim()) { errors.value.email = 'Email majburiy';   return false }
+        if (!form.email.trim()) { errors.value.email = 'Email majburiy'; return false }
     }
     return true
 }
@@ -80,15 +91,22 @@ function validateStep() {
 function handlePdf(e) {
     const file = e.target.files[0]
     if (!file) return
-    if (file.type !== 'application/pdf') { alert("Faqat PDF!"); return }
+    if (file.type !== 'application/pdf') {
+        showError('Faqat PDF fayl yuklang.')
+        return
+    }
     form.language_certificate = file  // to'g'ridan useForm ichiga
 }
 
-function handleZip(e) {
+function handleWord(e) {
     const file = e.target.files[0]
     if (!file) return
-    if (file.type !== 'application/zip' && !file.name.endsWith('.zip')) {
-        alert("Faqat ZIP!"); return
+    const lowerName = file.name.toLowerCase()
+    const isWord = lowerName.endsWith('.docx')
+
+    if (!isWord) {
+        showError('Faqat DOCX formatdagi Word fayl yuklang.')
+        return
     }
     form.activity_file = file  // to'g'ridan useForm ichiga
 }
@@ -97,18 +115,69 @@ function nextStep() {
     if (validateStep()) current.value++
 }
 
+function handleFacultyChange() {
+    form.direction = ''
+    form.group = ''
+}
+
+function handleDirectionChange() {
+    form.group = ''
+}
+
 const submit = () => {
+    const requiredChecks = [
+        { key: 'fio', label: 'FIO', value: form.fio },
+        { key: 'phone', label: 'Telefon', value: form.phone },
+        { key: 'email', label: 'Email', value: form.email },
+        { key: 'faculty', label: 'Fakultet', value: form.faculty },
+        { key: 'direction', label: "Yo'nalish", value: form.direction },
+        { key: 'course', label: 'Kurs', value: form.course },
+        { key: 'group', label: 'Guruh', value: form.group },
+        { key: 'gpa', label: 'GPA', value: form.gpa },
+        { key: 'absences', label: 'Sababsiz qolishlar', value: form.absences },
+        { key: 'lang', label: 'Til darajasi', value: form.lang },
+        { key: 'language_certificate', label: 'Til sertifikati (PDF)', value: form.language_certificate },
+        { key: 'activity_file', label: 'Ijtimoiy faollik hujjati (Word)', value: form.activity_file },
+    ]
+
+    const missingFields = requiredChecks
+        .filter((item) => item.value === null || item.value === undefined || String(item.value).trim() === '')
+        .map((item) => `- ${item.label}`)
+
+    if (form.faculty && availableDirections.value.length === 0) {
+        showError(
+            "Tanlangan fakultet uchun yo'nalish topilmadi. Avval ma'lumotlar bo'limida shu fakultetga yo'nalish qo'shing.",
+            "Yo'nalish mavjud emas"
+        )
+        return
+    }
+
+    if (form.direction && availableGroups.value.length === 0) {
+        showError(
+            "Tanlangan yo'nalish uchun guruh topilmadi. Avval ma'lumotlar bo'limida shu yo'nalishga guruh qo'shing.",
+            "Guruh mavjud emas"
+        )
+        return
+    }
+
+    if (missingFields.length > 0) {
+        showError(`Quyidagi majburiy maydonlarni to'ldiring:\n${missingFields.join('\n')}`, 'Forma to\'liq emas')
+        return
+    }
+
     form.post('/grant-application', {
         forceFormData: true,
         preserveScroll: true,
+        onSuccess: () => {
+            router.visit('/results')
+        },
 
-        // ❌ BU O'CHADI
-        // onSuccess: () => {
-        //     router.visit('/results')
-        // },
+        onError: (errors) => {
+            const msg = Object.entries(errors)
+                .map(([field, message]) => `${field}: ${message}`)
+                .join('\n')
 
-        onError: () => {
-            console.log(form.errors)
+            showError(msg, 'Formada xatolik bor')
         }
     })
 }
@@ -149,6 +218,7 @@ const nizom = [
 </script>
 
 <template>
+
     <Head title="Grant Arizasi" />
     <div class="bg-gray-50 min-h-screen">
 
@@ -160,17 +230,21 @@ const nizom = [
                     <i class="bi bi-chevron-right text-xs"></i>
                     <span class="text-gray-600 font-medium">Grant Arizasi</span>
                 </div>
-                <div class="flex items-start justify-between gap-4">
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
                     <div>
                         <h1 class="text-2xl font-bold text-gray-900" style="font-family:'Playfair Display',serif">
                             Grant Arizasi
                         </h1>
-                        <p class="text-sm text-gray-500 mt-1">2025–2026 o'quv yili uchun "Universitet Iftixori" granti</p>
+                        <p class="text-sm text-gray-500 mt-1">2025–2026 o'quv yili uchun "Universitet Iftixori" granti
+                        </p>
                     </div>
-                    <button type="button" @click="showModal = true"
-                        class="hidden sm:inline-flex items-center gap-2 border border-gray-300 text-gray-600 text-xs font-medium px-4 py-2 rounded-lg hover:bg-gray-50 hover:border-red-300 hover:text-red-800 transition-colors whitespace-nowrap">
+                    <button
+type="button" class="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2 text-xs font-medium text-gray-600 transition-colors hover:border-red-300 hover:bg-gray-50 hover:text-red-800 sm:w-auto sm:whitespace-nowrap"
+                        @click="showModal = true">
                         <i class="bi bi-file-text"></i> Grant nizomi
                     </button>
+                    
+                  
                 </div>
             </div>
         </div>
@@ -181,7 +255,8 @@ const nizom = [
             <div class="flex items-center mb-8">
                 <div v-for="(s, i) in steps" :key="i" class="flex items-center">
                     <div class="flex items-center gap-2">
-                        <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all"
+                        <div
+class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all"
                             :class="current > i
                                 ? 'bg-green-600 text-white'
                                 : current === i
@@ -190,10 +265,12 @@ const nizom = [
                             <i v-if="current > i" class="bi bi-check text-sm"></i>
                             <span v-else>{{ i + 1 }}</span>
                         </div>
-                        <span class="text-xs font-medium hidden sm:block transition-colors"
+                        <span
+class="text-xs font-medium hidden sm:block transition-colors"
                             :class="current >= i ? 'text-gray-800' : 'text-gray-400'">{{ s }}</span>
                     </div>
-                    <div v-if="i < steps.length - 1" class="w-10 h-px mx-3 transition-colors"
+                    <div
+v-if="i < steps.length - 1" class="w-10 h-px mx-3 transition-colors"
                         :class="current > i ? 'bg-green-500' : 'bg-gray-200'"></div>
                 </div>
             </div>
@@ -215,8 +292,10 @@ const nizom = [
                         </div>
                         <div class="p-6 space-y-4">
                             <div>
-                                <label class="field-label">To'liq ism-sharif (FIO) <span class="text-red-600">*</span></label>
-                                <input v-model="form.fio" type="text" placeholder="Familiya Ism Otasining ismi"
+                                <label class="field-label">To'liq ism-sharif (FIO) <span
+                                        class="text-red-600">*</span></label>
+                                <input
+v-model="form.fio" type="text" placeholder="Familiya Ism Otasining ismi"
                                     class="field-input" :class="{ 'border-red-400 bg-red-50': errors.fio }" />
                                 <p v-if="errors.fio" class="text-xs text-red-600 mt-1">
                                     <i class="bi bi-exclamation-circle mr-1"></i>{{ errors.fio }}
@@ -225,15 +304,18 @@ const nizom = [
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
                                     <label class="field-label">Telefon raqam <span class="text-red-600">*</span></label>
-                                    <input v-model="form.phone" type="tel" placeholder="90 123 45 67"
+                                    <input
+v-model="form.phone" type="tel" placeholder="90 123 45 67"
                                         class="field-input" :class="{ 'border-red-400 bg-red-50': errors.phone }" />
                                     <p v-if="errors.phone" class="text-xs text-red-600 mt-1">
                                         <i class="bi bi-exclamation-circle mr-1"></i>{{ errors.phone }}
                                     </p>
                                 </div>
                                 <div>
-                                    <label class="field-label">Elektron pochta <span class="text-red-600">*</span></label>
-                                    <input v-model="form.email" type="email" placeholder="talaba@university.uz"
+                                    <label class="field-label">Elektron pochta <span
+                                            class="text-red-600">*</span></label>
+                                    <input
+v-model="form.email" type="email" placeholder="talaba@university.uz"
                                         class="field-input" :class="{ 'border-red-400 bg-red-50': errors.email }" />
                                     <p v-if="errors.email" class="text-xs text-red-600 mt-1">
                                         <i class="bi bi-exclamation-circle mr-1"></i>{{ errors.email }}
@@ -259,17 +341,20 @@ const nizom = [
                         <div class="p-6 space-y-4">
                             <div>
                                 <label class="field-label">Fakultet <span class="text-red-600">*</span></label>
-                                <select v-model="form.faculty" class="field-input">
+                                <select v-model="form.faculty" class="field-input" @change="handleFacultyChange">
                                     <option value="">Fakultetni tanlang</option>
-                                    <option v-for="f in faculties" :key="f" :value="f">{{ f }}</option>
+                                    <option v-for="faculty in faculties" :key="faculty.id" :value="faculty.name">{{ faculty.name }}</option>
                                 </select>
                             </div>
                             <div>
                                 <label class="field-label">Ta'lim yo'nalishi <span class="text-red-600">*</span></label>
-                                <select v-model="form.direction" class="field-input">
+                                <select v-model="form.direction" class="field-input" :disabled="!form.faculty" @change="handleDirectionChange">
                                     <option value="">Yo'nalishni tanlang</option>
-                                    <option v-for="d in directions" :key="d" :value="d">{{ d }}</option>
+                                    <option v-for="direction in availableDirections" :key="direction.id" :value="direction.name">{{ direction.name }}</option>
                                 </select>
+                                <p v-if="form.faculty && !availableDirections.length" class="mt-1 text-xs text-amber-700">
+                                    Bu fakultetga hali yo'nalish biriktirilmagan.
+                                </p>
                             </div>
                             <div class="grid grid-cols-2 gap-4">
                                 <div>
@@ -284,8 +369,13 @@ const nizom = [
                                 </div>
                                 <div>
                                     <label class="field-label">Guruh <span class="text-red-600">*</span></label>
-                                    <input v-model="form.group" type="text" placeholder="Masalan: KI-22-01"
-                                        class="field-input" />
+                                    <select v-model="form.group" class="field-input" :disabled="!form.direction">
+                                        <option value="">Guruhni tanlang</option>
+                                        <option v-for="group in availableGroups" :key="group.id" :value="group.name">{{ group.name }}</option>
+                                    </select>
+                                    <p v-if="form.direction && !availableGroups.length" class="mt-1 text-xs text-amber-700">
+                                        Bu yo'nalishga hali guruh biriktirilmagan.
+                                    </p>
                                 </div>
                             </div>
                         </div>
@@ -311,7 +401,8 @@ const nizom = [
                                         GPA <span class="text-red-600">*</span>
                                         <span class="text-gray-400 font-normal ml-1">(3.5 – 5.00)</span>
                                     </label>
-                                    <input v-model.number="form.gpa" type="number" step="0.01" min="0" max="5"
+                                    <input
+v-model.number="form.gpa" type="number" step="0.01" min="0" max="5"
                                         placeholder="3.75" class="field-input" />
                                     <div class="flex justify-between mt-1">
                                         <p class="text-xs text-gray-400">Joriy semestr</p>
@@ -323,7 +414,8 @@ const nizom = [
                                         Sababsiz qolishlar <span class="text-red-600">*</span>
                                         <span class="text-gray-400 font-normal ml-1">(ta)</span>
                                     </label>
-                                    <input v-model.number="form.absences" type="number" min="0" placeholder="0"
+                                    <input
+v-model.number="form.absences" type="number" min="0" placeholder="0"
                                         class="field-input" />
                                     <div class="flex justify-between mt-1">
                                         <p class="text-xs text-gray-400">Semestr davomida</p>
@@ -333,21 +425,25 @@ const nizom = [
                             </div>
 
                             <div>
-                                <label class="field-label">Xorijiy til darajasi <span class="text-red-600">*</span></label>
+                                <label class="field-label">Xorijiy til darajasi <span
+                                        class="text-red-600">*</span></label>
                                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-2">
-                                    <label v-for="lv in langLevels" :key="lv.value"
+                                    <label
+v-for="lv in langLevels" :key="lv.value"
                                         class="relative cursor-pointer border-2 rounded-xl p-3 text-center transition-all select-none"
                                         :class="form.lang === lv.value
                                             ? 'border-red-800 bg-red-50'
                                             : 'border-gray-200 hover:border-gray-300 bg-white'">
-                                        <input type="radio" v-model="form.lang" :value="lv.value" class="sr-only" />
+                                        <input v-model="form.lang" type="radio" :value="lv.value" class="sr-only" />
                                         <div class="font-bold text-sm text-gray-900">{{ lv.label }}</div>
                                         <div class="text-xs text-gray-400 mt-0.5">{{ lv.desc }}</div>
-                                        <div class="text-xs font-bold mt-1"
+                                        <div
+class="text-xs font-bold mt-1"
                                             :class="form.lang === lv.value ? 'text-red-800' : 'text-gray-300'">
                                             {{ lv.score }} ball
                                         </div>
-                                        <div v-if="form.lang === lv.value"
+                                        <div
+v-if="form.lang === lv.value"
                                             class="absolute top-1.5 right-1.5 w-4 h-4 bg-red-800 rounded-full flex items-center justify-center">
                                             <i class="bi bi-check text-white text-xs"></i>
                                         </div>
@@ -355,9 +451,11 @@ const nizom = [
                                 </div>
                             </div>
 
-                            <div v-if="form.gpa || form.absences || form.lang"
+                            <div
+v-if="form.gpa || form.absences || form.lang"
                                 class="border border-gray-200 rounded-xl overflow-hidden">
-                                <div class="bg-red-800 px-4 py-2.5 text-xs font-semibold text-white flex items-center gap-2">
+                                <div
+                                    class="bg-red-800 px-4 py-2.5 text-xs font-semibold text-white flex items-center gap-2">
                                     <i class="bi bi-calculator"></i> Ball hisobi
                                 </div>
                                 <div class="p-4">
@@ -382,7 +480,8 @@ const nizom = [
                                         <span class="text-sm text-gray-300 font-medium">Jami ball</span>
                                         <div class="flex items-center gap-3">
                                             <div class="w-28 h-2 bg-white/10 rounded-full overflow-hidden">
-                                                <div class="h-full rounded-full transition-all duration-500"
+                                                <div
+class="h-full rounded-full transition-all duration-500"
                                                     :class="total >= 45 ? 'bg-green-400' : total >= 30 ? 'bg-yellow-400' : 'bg-red-400'"
                                                     :style="`width:${(total / 60) * 100}%`"></div>
                                             </div>
@@ -406,7 +505,7 @@ const nizom = [
                             </div>
                             <div>
                                 <h2 class="font-bold text-gray-900 text-sm">Hujjatlar</h2>
-                                <p class="text-xs text-gray-400">PDF va ZIP fayllarni yuklang</p>
+                                <p class="text-xs text-gray-400">PDF va Word fayllarni yuklang</p>
                             </div>
                         </div>
                         <div class="p-6 space-y-6">
@@ -414,16 +513,18 @@ const nizom = [
                                 <label class="field-label">
                                     Til sertifikati (PDF) <span class="text-red-600">*</span>
                                 </label>
-                                <input type="file" accept="application/pdf" @change="handlePdf" class="field-input" />
+                                <input type="file" accept="application/pdf" class="field-input" @change="handlePdf" />
                                 <p v-if="form.language_certificate" class="text-xs text-green-600 mt-2">
                                     ✔ Fayl yuklandi: {{ form.language_certificate.name }}
                                 </p>
                             </div>
                             <div>
                                 <label class="field-label">
-                                    Ijtimoiy faollik (ZIP) <span class="text-red-600">*</span>
+                                    Ijtimoiy faollik (Word DOCX) <span class="text-red-600">*</span>
                                 </label>
-                                <input type="file" accept=".zip,application/zip" @change="handleZip" class="field-input" />
+                                <input
+type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" class="field-input"
+                                    @change="handleWord" />
                                 <p v-if="form.activity_file" class="text-xs text-green-600 mt-2">
                                     ✔ Fayl yuklandi: {{ form.activity_file.name }}
                                 </p>
@@ -438,28 +539,32 @@ const nizom = [
                             <span class="text-xs font-bold text-red-800">{{ form.progress.percentage }}%</span>
                         </div>
                         <div class="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
-                            <div class="h-full bg-red-800 rounded-full transition-all duration-300"
+                            <div
+class="h-full bg-red-800 rounded-full transition-all duration-300"
                                 :style="`width: ${form.progress.percentage}%`"></div>
                         </div>
                     </div>
                 </div>
 
                 <!-- Navigation Buttons -->
-                <div class="flex items-center justify-between">
-                    <button v-if="current > 0" type="button" @click="current--"
-                        class="inline-flex items-center gap-2 border border-gray-300 text-gray-600 text-sm font-medium px-5 py-2.5 rounded-lg hover:bg-gray-50 transition-colors">
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <button
+v-if="current > 0" type="button" class="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-50 sm:w-auto"
+                        @click="current--">
                         <i class="bi bi-arrow-left"></i> Orqaga
                     </button>
                     <div v-else></div>
 
-                    <div class="flex items-center gap-3">
-                        <span class="text-xs text-gray-400">{{ current + 1 }} / {{ steps.length }}</span>
-                        <button v-if="current < steps.length - 1" type="button" @click="nextStep"
-                            class="inline-flex items-center gap-2 bg-red-800 text-white text-sm font-semibold px-6 py-2.5 rounded-lg hover:bg-red-900 transition-colors">
+                    <div class="flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:items-center">
+                        <span class="text-center text-xs text-gray-400 sm:text-left">{{ current + 1 }} / {{ steps.length }}</span>
+                        <button
+v-if="current < steps.length - 1" type="button" class="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-red-800 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-red-900 sm:w-auto"
+                            @click="nextStep">
                             Keyingi <i class="bi bi-arrow-right"></i>
                         </button>
-                        <button v-else type="submit" :disabled="form.processing"
-                            class="inline-flex items-center gap-2 bg-red-800 text-white text-sm font-semibold px-6 py-2.5 rounded-lg hover:bg-red-900 transition-colors disabled:opacity-60 disabled:cursor-not-allowed">
+                        <button
+v-else type="submit" :disabled="form.processing"
+                            class="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-red-800 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-red-900 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto">
                             <i v-if="form.processing" class="bi bi-hourglass-split animate-spin"></i>
                             <i v-else class="bi bi-send"></i>
                             {{ form.processing ? 'Yuborilmoqda...' : 'Arizani yuborish' }}
@@ -470,7 +575,8 @@ const nizom = [
         </div>
 
         <!-- Grant Nizomi Modal -->
-        <div v-if="showModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
+        <div
+v-if="showModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
             @click.self="showModal = false">
             <div class="bg-white rounded-xl shadow-2xl max-w-xl w-full max-h-[80vh] overflow-hidden">
                 <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200 bg-gray-50">
@@ -480,28 +586,32 @@ const nizom = [
                             Grant Nizomi
                         </h3>
                     </div>
-                    <button @click="showModal = false" class="text-gray-400 hover:text-gray-700 transition-colors">
+                    <button class="text-gray-400 hover:text-gray-700 transition-colors" @click="showModal = false">
                         <i class="bi bi-x-lg"></i>
                     </button>
                 </div>
                 <div class="p-6 overflow-y-auto max-h-[60vh] space-y-5">
                     <div v-for="sec in nizom" :key="sec.title">
                         <div class="flex items-center gap-2 mb-2">
-                            <span class="w-5 h-5 bg-red-800 text-white rounded text-xs flex items-center justify-center font-bold flex-shrink-0">
+                            <span
+                                class="w-5 h-5 bg-red-800 text-white rounded text-xs flex items-center justify-center font-bold flex-shrink-0">
                                 {{ sec.num }}
                             </span>
                             <h4 class="font-bold text-gray-900 text-sm">{{ sec.title }}</h4>
                         </div>
                         <ul class="space-y-1 pl-7">
-                            <li v-for="item in sec.items" :key="item" class="text-xs text-gray-600 flex items-start gap-2">
+                            <li
+v-for="item in sec.items" :key="item"
+                                class="text-xs text-gray-600 flex items-start gap-2">
                                 <i class="bi bi-dot text-red-400 flex-shrink-0 mt-0.5"></i>{{ item }}
                             </li>
                         </ul>
                     </div>
                 </div>
-                <div class="px-6 py-4 border-t border-gray-100 bg-gray-50 text-right">
-                    <button @click="showModal = false"
-                        class="bg-red-800 text-white text-sm font-semibold px-5 py-2 rounded-lg hover:bg-red-900 transition-colors">
+                <div class="border-t border-gray-100 bg-gray-50 px-6 py-4 text-right">
+                    <button
+class="w-full rounded-lg bg-red-800 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-red-900 sm:w-auto"
+                        @click="showModal = false">
                         Yopish
                     </button>
                 </div>

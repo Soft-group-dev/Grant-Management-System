@@ -170,3 +170,7 @@
         @apply bg-background text-foreground;
     }
 }
+
+.swal-over-modal {
+    z-index: 200000 !important;
+}

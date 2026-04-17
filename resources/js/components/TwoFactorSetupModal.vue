@@ -46,26 +46,26 @@ const pinInputContainerRef = useTemplateRef('pinInputContainerRef');
 const modalConfig = computed<TwoFactorConfigContent>(() => {
     if (props.twoFactorEnabled) {
         return {
-            title: 'Two-factor authentication enabled',
+            title: 'Ikki faktorli autentifikatsiya yoqildi',
             description:
-                'Two-factor authentication is now enabled. Scan the QR code or enter the setup key in your authenticator app.',
-            buttonText: 'Close',
+                "Ikki faktorli autentifikatsiya yoqildi. QR-kodni skaner qiling yoki autentifikator ilovangizga sozlash kalitini kiriting.",
+            buttonText: 'Yopish',
         };
     }
 
     if (showVerificationStep.value) {
         return {
-            title: 'Verify authentication code',
-            description: 'Enter the 6-digit code from your authenticator app',
-            buttonText: 'Continue',
+            title: 'Autentifikatsiya kodini tasdiqlash',
+            description: "Autentifikator ilovangizdagi 6 xonali kodni kiriting",
+            buttonText: 'Davom etish',
         };
     }
 
     return {
-        title: 'Enable two-factor authentication',
+        title: 'Ikki faktorli autentifikatsiyani yoqish',
         description:
-            'To finish enabling two-factor authentication, scan the QR code or enter the setup key in your authenticator app',
-        buttonText: 'Continue',
+            "Ikki faktorli autentifikatsiyani yakunlash uchun QR-kodni skaner qiling yoki sozlash kalitini autentifikator ilovangizga kiriting",
+        buttonText: 'Davom etish',
     };
 });
 
@@ -171,7 +171,6 @@ watch(
                                     class="relative z-10 overflow-hidden border p-5"
                                 >
                                     <div
-                                        v-html="qrCodeSvg"
                                         class="flex aspect-square size-full items-center justify-center"
                                         :style="{
                                             filter:
@@ -179,6 +178,7 @@ watch(
                                                     ? 'invert(1) brightness(1.5)'
                                                     : undefined,
                                         }"
+                                        v-html="qrCodeSvg"
                                     />
                                 </div>
                             </div>
@@ -197,7 +197,7 @@ watch(
                                 class="absolute inset-0 top-1/2 h-px w-full bg-border"
                             />
                             <span class="relative bg-card px-2 py-1"
-                                >or, enter the code manually</span
+                                >yoki kodni qo'lda kiriting</span
                             >
                         </div>
 
@@ -221,8 +221,8 @@ watch(
                                         class="h-full w-full bg-background p-3 text-foreground"
                                     />
                                     <button
-                                        @click="copy(manualSetupKey || '')"
                                         class="relative block h-auto border-l border-border px-3 hover:bg-muted"
+                                        @click="copy(manualSetupKey || '')"
                                     >
                                         <Check
                                             v-if="copied"
@@ -238,12 +238,12 @@ watch(
 
                 <template v-else>
                     <Form
+                        v-slot="{ errors: formErrors, processing }"
                         v-bind="confirm.form()"
                         error-bag="confirmTwoFactorAuthentication"
                         reset-on-error
                         @finish="code = ''"
                         @success="isOpen = false"
-                        v-slot="{ errors, processing }"
                     >
                         <input type="hidden" name="code" :value="code" />
                         <div
@@ -267,7 +267,7 @@ watch(
                                         />
                                     </InputOTPGroup>
                                 </InputOTP>
-                                <InputError :message="errors?.code" />
+                                <InputError :message="formErrors?.code" />
                             </div>
 
                             <div class="flex w-full items-center space-x-5">
@@ -275,17 +275,17 @@ watch(
                                     type="button"
                                     variant="outline"
                                     class="w-auto flex-1"
-                                    @click="showVerificationStep = false"
                                     :disabled="processing"
+                                    @click="showVerificationStep = false"
                                 >
-                                    Back
+                                    Orqaga
                                 </Button>
                                 <Button
                                     type="submit"
                                     class="w-auto flex-1"
                                     :disabled="processing || code.length < 6"
                                 >
-                                    Confirm
+                                    Tasdiqlash
                                 </Button>
                             </div>
                         </div>

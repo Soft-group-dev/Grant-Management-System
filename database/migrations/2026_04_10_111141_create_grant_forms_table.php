@@ -4,7 +4,8 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration {
+return new class extends Migration
+{
     /**
      * Run the migrations.
      */
@@ -29,14 +30,13 @@ return new class extends Migration {
 
             $table->string('reg_status')->default('Jarayonda');
             $table->string('admin_status')->default('Jarayonda');
-            $table->string('dean_status')->default('Jarayonda');
+            $table->string('final_status')->default('Jarayonda');
             $table->decimal('grant_score', 5, 2)->default(0);
             $table->string('language_certificate')->nullable();
             $table->string('activity_file')->nullable();
             $table->string('grant_type')->nullable();
-            $table->integer('min_score');
-            $table->integer('max_score');
-
+            $table->integer('min_score')->nullable();
+            $table->integer('max_score')->nullable();
 
             $table->timestamps();
         });
@@ -47,6 +47,6 @@ return new class extends Migration {
      */
     public function down(): void
     {
-        Schema::dropIfExists('grand_forms');
+        Schema::dropIfExists('grant_forms');
     }
 };

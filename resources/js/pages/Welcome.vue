@@ -1,8 +1,9 @@
 <template>
 
   <Head title="Bosh sahifa – Universitet Iftixori Granti" />
+
   <div class="bg-white">
- 
+
 
     <!-- Hero Section — oq fon, rasmiy ko'rinish -->
     <section class="bg-white border-b border-gray-200">
@@ -11,11 +12,17 @@
 
           <div>
             <div
+v-if="isApplicationPeriodActive"
               class="inline-flex items-center gap-2 border border-red-200 bg-red-50 text-red-800 text-xs font-semibold px-3 py-1.5 rounded mb-5">
               <span class="w-2 h-2 bg-red-600 rounded-full animate-pulse"></span>
               2025–2026 o'quv yili uchun ariza qabuli ochiq
             </div>
-            <h1 class="text-4xl md:text-5xl font-bold text-gray-900 leading-tight mb-5"
+            <p v-if="authUserName" class="mb-3 text-sm font-semibold text-gray-700">
+              {{ authUserName }}
+            </p>
+
+            <h1
+class="text-4xl md:text-5xl font-bold text-gray-900 leading-tight mb-5"
               style="font-family:'Playfair Display',serif">
               Universitet<br />
               <span class="text-red-800">Iftixori</span> Granti
@@ -25,27 +32,49 @@
               qo'llab-quvvatlash maqsadidagi rasmiy universitет stipendiya dasturi.
             </p>
             <div class="flex flex-wrap gap-3">
-              <Link href="/form"
+              <Link
+v-if="canAccessDashboard" href="/dashboard"
+                class="border border-red-200 text-red-800 font-semibold px-6 py-3 rounded text-sm hover:bg-red-50 transition-colors no-underline inline-flex items-center gap-2">
+                <i class="bi bi-speedometer2"></i> Dashboard
+              </Link>
+              <Link
+href="/form"
                 class="bg-red-800 text-white font-semibold px-6 py-3 rounded text-sm hover:bg-red-900 transition-colors no-underline inline-flex items-center gap-2">
                 <i class="bi bi-file-earmark-plus"></i> Ariza topshirish
               </Link>
 
-              <Link href="/results"
+              <Link
+href="/results"
                 class="border border-gray-300 text-gray-700 font-semibold px-6 py-3 rounded text-sm hover:bg-gray-50 transition-colors inline-flex items-center gap-2 no-underline">
                 <i class="bi bi-check-circle"></i> Natijalar
               </Link>
+              <Link
+v-if="authUserName" href="/logout" method="post" as="button"
+                class="bg-gray-800 text-white font-semibold px-6 py-3 rounded text-sm hover:bg-gray-900 transition-colors no-underline inline-flex items-center gap-2">
+                <i class="bi bi-box-arrow-right"></i> Chiqish
+              </Link>
+              <Link
+v-else href="/login"
+                class="bg-gray-800 text-white font-semibold px-6 py-3 rounded text-sm hover:bg-gray-900 transition-colors no-underline inline-flex items-center gap-2">
+                <i class="bi bi-box-arrow-in-right"></i> Login
+              </Link>
             </div>
-
           </div>
 
 
           <div class="grid grid-cols-2 gap-4">
-            <div v-for="stat in stats" :key="stat.label"
+            <div
+v-for="stat in stats" :key="stat.label"
               class="bg-gray-50 border border-gray-200 rounded-lg p-5 text-center hover:border-red-200 transition-colors">
               <div class="w-10 h-10 bg-red-800 rounded mx-auto mb-3 flex items-center justify-center">
                 <i :class="`bi ${stat.icon} text-white`"></i>
               </div>
-              <div class="text-2xl font-bold text-gray-900">{{ stat.value }}</div>
+              <div
+                class="font-bold text-gray-900"
+                :class="stat.value === `Ko'rsatilmagan` ? 'text-lg' : 'text-2xl'"
+              >
+                {{ stat.value }}
+              </div>
               <div class="text-xs text-gray-500 mt-1">{{ stat.label }}</div>
             </div>
           </div>
@@ -53,12 +82,6 @@
       </div>
     </section>
 
-    <!-- Breadcrumb -->
-    <div class="bg-gray-50 border-b border-gray-200">
-      <div class="max-w-6xl mx-auto px-4 py-2 text-xs text-gray-400">
-        <i class="bi bi-house mr-1"></i> Bosh sahifa
-      </div>
-    </div>
 
     <!-- About Grant -->
     <section id="about" class="py-16 bg-white">
@@ -88,7 +111,8 @@
           </div>
 
           <div class="grid grid-cols-2 gap-4">
-            <div v-for="card in aboutCards" :key="card.title"
+            <div
+v-for="card in aboutCards" :key="card.title"
               class="border border-gray-200 rounded-lg p-5 hover:border-red-200 hover:bg-red-50 transition-colors">
               <i :class="`bi ${card.icon} text-red-800 text-xl mb-3 block`"></i>
               <h3 class="font-bold text-gray-900 text-sm mb-1">{{ card.title }}</h3>
@@ -108,7 +132,8 @@
           </p>
           <p class="text-red-200 text-sm mt-0.5">Barcha talab qilingan hujjatlarni to'liq topshiring</p>
         </div>
-        <Link href="/form"
+        <Link
+href="/form"
           class="bg-white text-red-800 font-bold px-6 py-2.5 rounded text-sm hover:bg-gray-100 transition-colors no-underline whitespace-nowrap inline-flex items-center gap-2">
           Hozir ariza topshiring <i class="bi bi-arrow-right"></i>
         </Link>
@@ -126,7 +151,8 @@
         </div>
 
         <div class="grid md:grid-cols-3 gap-6 mb-10">
-          <div v-for="criterion in criteria" :key="criterion.title"
+          <div
+v-for="criterion in criteria" :key="criterion.title"
             class="bg-white border border-gray-200 rounded-lg p-6 shadow-sm">
             <div class="flex items-center justify-between mb-4">
               <div class="w-12 h-12 rounded-lg flex items-center justify-center" :class="criterion.bg">
@@ -159,7 +185,8 @@
                 </tr>
               </thead>
               <tbody class="divide-y divide-gray-100">
-                <tr v-for="row in scoreTable" :key="row.indicator + row.level"
+                <tr
+v-for="row in scoreTable" :key="row.indicator + row.level"
                   :class="row.indicator === 'JAMI MAKSIMAL' ? 'bg-red-50 font-bold' : 'hover:bg-gray-50'">
                   <td class="px-5 py-3 text-gray-700">{{ row.indicator }}</td>
                   <td class="px-5 py-3 text-center text-gray-500">{{ row.level }}</td>
@@ -180,13 +207,15 @@
             <div class="text-red-800 text-xs font-bold uppercase tracking-widest mb-2">So'nggi yangiliklar</div>
             <h2 class="text-3xl font-bold text-gray-900" style="font-family:'Playfair Display',serif">Yangiliklar</h2>
           </div>
-          <a href="#"
+          <a
+href="#"
             class="text-red-800 text-sm font-semibold hidden md:inline-flex items-center gap-1 no-underline hover:underline">
             Barchasi <i class="bi bi-arrow-right"></i>
           </a>
         </div>
         <div class="grid md:grid-cols-3 gap-6">
-          <div v-for="news in newsItems" :key="news.title"
+          <div
+v-for="news in newsItems" :key="news.title"
             class="border border-gray-200 rounded-lg overflow-hidden hover:shadow-md transition-shadow bg-white">
             <div class="h-1 w-full" :class="news.accent"></div>
             <div class="p-5">
@@ -197,7 +226,8 @@
               </div>
               <h3 class="font-bold text-gray-900 text-sm mb-2 leading-snug">{{ news.title }}</h3>
               <p class="text-xs text-gray-500 leading-relaxed mb-4">{{ news.desc }}</p>
-              <a href="#"
+              <a
+href="#"
                 class="text-red-800 text-xs font-semibold hover:underline inline-flex items-center gap-1 no-underline">
                 Batafsil o'qish <i class="bi bi-arrow-right"></i>
               </a>
@@ -219,7 +249,8 @@
         <p class="text-gray-500 text-sm leading-relaxed mb-7">
           Ariza topshirish jarayoni oddiy va tezkor. GPA, davomad va til sertifikatingizni tayyorlang.
         </p>
-        <Link href="/form"
+        <Link
+href="/form"
           class="bg-red-800 text-white px-8 py-3 rounded font-bold text-sm hover:bg-red-900 transition-colors no-underline inline-flex items-center gap-2">
           <i class="bi bi-file-earmark-plus"></i> Ariza topshirish
         </Link>
@@ -229,9 +260,61 @@
   </div>
 </template>
 
-<script setup>
-defineOptions({ layout: false })
-import { Head, Link } from '@inertiajs/vue3'
+<script setup lang="ts">
+defineOptions({ name: 'WelcomePage', layout: false })
+import { computed } from 'vue'
+import { Head, Link, usePage } from '@inertiajs/vue3'
+
+const props = defineProps({
+  allocatedAmount: {
+    type: [Number, String],
+    default: null,
+  },
+  facultiesCount: {
+    type: Number,
+    default: 0,
+  },
+  grantWinnersCount: {
+    type: Number,
+    default: 0,
+  },
+  applicationStartDate: {
+    type: String,
+    default: null,
+  },
+  applicationEndDate: {
+    type: String,
+    default: null,
+  },
+})
+
+const page = usePage()
+const authUserName = computed(() => page.props.auth?.user?.name ?? '')
+const canAccessDashboard = computed(() => {
+  const role = page.props.auth?.user?.role
+
+  return ['superadmin', 'registrator', 'admin'].includes(role)
+})
+
+const todayDate = computed(() => {
+  const now = new Date()
+  const year = now.getFullYear()
+  const month = String(now.getMonth() + 1).padStart(2, '0')
+  const day = String(now.getDate()).padStart(2, '0')
+
+  return `${year}-${month}-${day}`
+})
+
+const isApplicationPeriodActive = computed(() => {
+  if (!props.applicationStartDate || !props.applicationEndDate) {
+    return false
+  }
+
+  return (
+    todayDate.value >= props.applicationStartDate
+    && todayDate.value <= props.applicationEndDate
+  )
+})
 
 
 
@@ -241,15 +324,50 @@ import { Head, Link } from '@inertiajs/vue3'
 
 
 
-const stats = [
-  { value: '240+', label: 'Grant sovrindorlari', icon: 'bi-award' },
-  { value: '60M', label: "Ajratilgan summa (so'm)", icon: 'bi-cash-coin' },
-  { value: '12', label: 'Fakultet', icon: 'bi-building' },
+const isUnlimitedAllocatedAmount = computed(() => {
+  if (props.allocatedAmount === null || props.allocatedAmount === '') {
+    return true
+  }
+
+  return false
+})
+
+const allocatedAmountDisplay = computed(() => {
+  if (isUnlimitedAllocatedAmount.value) {
+    return null
+  }
+
+  const amount = Number(props.allocatedAmount)
+
+  if (Number.isNaN(amount)) {
+    return String(props.allocatedAmount)
+  }
+
+  const fixedAmount = amount.toFixed(2)
+  const [integerPart, decimalPart] = fixedAmount.split('.')
+  const groupedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+  const trimmedDecimal = decimalPart.replace(/0+$/, '')
+
+  if (!trimmedDecimal) {
+    return groupedInteger
+  }
+
+  return `${groupedInteger}.${trimmedDecimal}`
+})
+
+const stats = computed(() => [
+  { value: String(props.grantWinnersCount ?? 0), label: 'Grant sovrindorlari', icon: 'bi-award' },
+  {
+    value: isUnlimitedAllocatedAmount.value ? "Ko'rsatilmagan" : allocatedAmountDisplay.value,
+    label: "Ajratilgan summa (so'm)",
+    icon: isUnlimitedAllocatedAmount.value ? 'bi-infinity' : 'bi-cash-coin',
+  },
+  { value: String(props.facultiesCount), label: 'Fakultet', icon: 'bi-building' },
   { value: '3.5+', label: 'Minimal GPA talabi', icon: 'bi-bar-chart-line' },
-]
+])
 
 const features = [
-  
+
   { text: "Har bir o'quv yilida yangi ariza qabul qilinadi" },
   { text: "Natijalar 30 kun ichida e'lon qilinadi" },
 ]

@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup>
 import { Form, Head } from '@inertiajs/vue3';
 import TextLink from '@/components/TextLink.vue';
 import { Button } from '@/components/ui/button';
@@ -14,9 +14,9 @@ defineOptions({
     },
 });
 
-defineProps<{
-    status?: string;
-}>();
+defineProps({
+    status: String,
+});
 </script>
 
 <template>
@@ -31,9 +31,9 @@ defineProps<{
     </div>
 
     <Form
+        v-slot="{ processing }"
         v-bind="send.form()"
         class="space-y-6 text-center"
-        v-slot="{ processing }"
     >
         <Button :disabled="processing" variant="secondary">
             <Spinner v-if="processing" />

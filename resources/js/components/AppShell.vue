@@ -1,21 +1,19 @@
-<script setup lang="ts">
+<script setup>
 import { usePage } from '@inertiajs/vue3';
 import { SidebarProvider } from '@/components/ui/sidebar';
-import type { AppVariant } from '@/types';
 
-type Props = {
-    variant?: AppVariant;
-};
-
-withDefaults(defineProps<Props>(), {
-    variant: 'sidebar',
+const props = defineProps({
+    variant: {
+        type: String,
+        default: 'sidebar',
+    },
 });
 
 const isOpen = usePage().props.sidebarOpen;
 </script>
 
 <template>
-    <div v-if="variant === 'header'" class="flex min-h-screen w-full flex-col">
+    <div v-if="props.variant === 'header'" class="flex min-h-screen w-full flex-col">
         <slot />
     </div>
     <SidebarProvider v-else :default-open="isOpen">

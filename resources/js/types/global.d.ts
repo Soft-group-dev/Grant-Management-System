@@ -1,4 +1,4 @@
-import type { Auth } from '@/types/auth';
+import type { Auth } from './auth';
 
 // Extend ImportMeta interface for Vite...
 declare module 'vite/client' {
@@ -14,20 +14,42 @@ declare module 'vite/client' {
 }
 
 declare module '@inertiajs/core' {
-    export interface InertiaConfig {
-        sharedPageProps: {
-            name: string;
-            auth: Auth;
-            sidebarOpen: boolean;
-            [key: string]: unknown;
+    export interface PageProps {
+        name: string;
+        auth: Auth;
+        sidebarOpen: boolean;
+        applicationStats?: {
+            inProgressCount: number;
+            noScoreCount: number;
+            scoredCount: number;
+            missingGrantTypeCount: number;
+            rejectedCount: number;
         };
-    }
-}
-
-declare module 'vue' {
-    interface ComponentCustomProperties {
-        $inertia: typeof Router;
-        $page: Page;
-        $headManager: ReturnType<typeof createHeadManager>;
+        dashboardStats?: {
+            totalApplications: number;
+            reviewedApplications: number;
+            reviewedToday: number;
+            registrar: {
+                inProgress: number;
+                approved: number;
+                rejected: number;
+            };
+            admin: {
+                inProgress: number;
+                approved: number;
+                rejected: number;
+            };
+            final: {
+                inProgress: number;
+                approved: number;
+                rejected: number;
+            };
+            facultyDistribution: Array<{
+                faculty_name: string;
+                dean_full_name: string;
+                applications_count: number;
+            }>;
+        };
+        [key: string]: unknown;
     }
 }

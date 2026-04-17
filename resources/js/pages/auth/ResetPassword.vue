@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup>
 import { Form, Head } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import InputError from '@/components/InputError.vue';
@@ -11,37 +11,37 @@ import { update } from '@/routes/password';
 
 defineOptions({
     layout: {
-        title: 'Reset password',
-        description: 'Please enter your new password below',
+        title: 'Parolni tiklash',
+        description: 'Iltimos, yangi parolingizni kiriting',
     },
 });
 
-const props = defineProps<{
-    token: string;
-    email: string;
-}>();
+const props = defineProps({
+    token: { type: String, required: true },
+    email: { type: String, required: true },
+});
 
 const inputEmail = ref(props.email);
 </script>
 
 <template>
-    <Head title="Reset password" />
+    <Head title="Parolni tiklash" />
 
     <Form
+        v-slot="{ errors, processing }"
         v-bind="update.form()"
         :transform="(data) => ({ ...data, token, email })"
         :reset-on-success="['password', 'password_confirmation']"
-        v-slot="{ errors, processing }"
     >
         <div class="grid gap-6">
             <div class="grid gap-2">
-                <Label for="email">Email</Label>
+                <Label for="email">Email manzil</Label>
                 <Input
                     id="email"
+                    v-model="inputEmail"
                     type="email"
                     name="email"
                     autocomplete="email"
-                    v-model="inputEmail"
                     class="mt-1 block w-full"
                     readonly
                 />
@@ -49,26 +49,26 @@ const inputEmail = ref(props.email);
             </div>
 
             <div class="grid gap-2">
-                <Label for="password">Password</Label>
+                <Label for="password">Parol</Label>
                 <PasswordInput
                     id="password"
                     name="password"
                     autocomplete="new-password"
                     class="mt-1 block w-full"
                     autofocus
-                    placeholder="Password"
+                    placeholder="Yangi parol"
                 />
                 <InputError :message="errors.password" />
             </div>
 
             <div class="grid gap-2">
-                <Label for="password_confirmation"> Confirm password </Label>
+                <Label for="password_confirmation"> Parolni tasdiqlang </Label>
                 <PasswordInput
                     id="password_confirmation"
                     name="password_confirmation"
                     autocomplete="new-password"
                     class="mt-1 block w-full"
-                    placeholder="Confirm password"
+                    placeholder="Parolni qayta kiriting"
                 />
                 <InputError :message="errors.password_confirmation" />
             </div>
@@ -80,7 +80,7 @@ const inputEmail = ref(props.email);
                 data-test="reset-password-button"
             >
                 <Spinner v-if="processing" />
-                Reset password
+                Parolni yangilash
             </Button>
         </div>
     </Form>

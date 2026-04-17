@@ -42,40 +42,40 @@ onMounted(async () => {
     <Card class="w-full">
         <CardHeader>
             <CardTitle class="flex gap-3">
-                <LockKeyhole class="size-4" />2FA recovery codes
+                <LockKeyhole class="size-4" />2FA tiklash kodlari
             </CardTitle>
             <CardDescription>
-                Recovery codes let you regain access if you lose your 2FA
-                device. Store them in a secure password manager.
+                Tiklash kodlari 2FA qurilmangiz yo'qolsa ham hisobga kirishga
+                yordam beradi. Ularni xavfsiz parol menejerida saqlang.
             </CardDescription>
         </CardHeader>
         <CardContent>
             <div
                 class="flex flex-col gap-3 select-none sm:flex-row sm:items-center sm:justify-between"
             >
-                <Button @click="toggleRecoveryCodesVisibility" class="w-fit">
+                <Button class="w-fit" @click="toggleRecoveryCodesVisibility">
                     <component
                         :is="isRecoveryCodesVisible ? EyeOff : Eye"
                         class="size-4"
                     />
-                    {{ isRecoveryCodesVisible ? 'Hide' : 'View' }} recovery
-                    codes
+                    {{ isRecoveryCodesVisible ? "Yashirish" : "Ko'rish" }}
+                    tiklash kodlari
                 </Button>
 
                 <Form
                     v-if="isRecoveryCodesVisible && recoveryCodesList.length"
+                    v-slot="{ processing }"
                     v-bind="regenerateRecoveryCodes.form()"
                     method="post"
                     :options="{ preserveScroll: true }"
                     @success="fetchRecoveryCodes"
-                    #default="{ processing }"
                 >
                     <Button
                         variant="secondary"
                         type="submit"
                         :disabled="processing"
                     >
-                        <RefreshCw /> Regenerate codes
+                        <RefreshCw /> Kodlarni yangilash
                     </Button>
                 </Form>
             </div>
@@ -103,18 +103,19 @@ onMounted(async () => {
                             ></div>
                         </div>
                         <div
-                            v-else
                             v-for="(code, index) in recoveryCodesList"
+                            v-else
                             :key="index"
                         >
                             {{ code }}
                         </div>
                     </div>
                     <p class="text-xs text-muted-foreground select-none">
-                        Each recovery code can be used once to access your
-                        account and will be removed after use. If you need more,
-                        click
-                        <span class="font-bold">Regenerate codes</span> above.
+                        Har bir tiklash kodi hisobga kirish uchun bir martadan
+                        foydalaniladi va ishlatilgandan keyin o'chiriladi. Yangi
+                        kodlar kerak bo'lsa, yuqoridagi
+                        <span class="font-bold">Kodlarni yangilash</span>
+                        tugmasini bosing.
                     </p>
                 </div>
             </div>
